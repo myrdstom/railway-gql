@@ -25,8 +25,11 @@ export function parseName(value: unknown): string | undefined {
   return name;
 }
 
-export function parsePort(value: unknown): number | undefined {
-  if (value === undefined || value === null || value === "") return undefined;
+export function parsePort(value: unknown, opts: { required?: boolean } = {}): number | undefined {
+  if (value === undefined || value === null || value === "") {
+    if (opts.required) throw new HttpError(400, "Port is required");
+    return undefined;
+  }
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new HttpError(400, "Port must be an integer between 1 and 65535");

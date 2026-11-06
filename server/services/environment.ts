@@ -22,3 +22,8 @@ export async function environmentId(): Promise<string> {
   primaryEnvironmentId = data.project.primaryEnvironmentId;
   return primaryEnvironmentId;
 }
+
+/** For tests. */
+export function resetEnvironmentCache() {
+  primaryEnvironmentId = undefined;
+}

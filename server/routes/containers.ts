@@ -6,8 +6,11 @@ import {
   createContainer,
   deleteContainer,
   getContainer,
+  invalidateContainers,
   listContainers,
 } from "../services/containers.js";
+import { setPublicPort } from "../services/domains.js";
+import { getLogs } from "../services/logs.js";
 import { parseImage, parseName, parsePort, parseServiceId } from "../utils/validation.js";
 
 export const containersRouter = Router();
@@ -41,5 +44,24 @@ containersRouter.delete(
   asyncHandler(async (req, res) => {
     await deleteContainer(parseServiceId(req.params.id));
     res.status(204).end();
+  }),
+);
+
+// PUT /api/containers/:id/port { port } — change which port the public URL routes to.
+containersRouter.put(
+  "/:id/port",
+  asyncHandler(async (req, res) => {
+    const id = parseServiceId(req.params.id);
+    const port = parsePort(req.body?.port, { required: true })!;
+    await setPublicPort(id, port);
+    invalidateContainers();
+    res.json(await getContainer(id));
+  }),
+);
+
+containersRouter.get(
+  "/:id/logs",
+  asyncHandler(async (req, res) => {
+    res.json(await getLogs(parseServiceId(req.params.id)));
   }),
 );
