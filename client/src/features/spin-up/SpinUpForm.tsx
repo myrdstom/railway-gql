@@ -12,7 +12,14 @@ import { useImageInfo } from "./useImageInfo";
 const NAME_PATTERN = "[a-z0-9]([a-z0-9\\-]{0,28}[a-z0-9])?";
 const DEFAULT = PRESETS.find((p) => p.image === "nginx:alpine") ?? PRESETS[0];
 
-export function SpinUpForm({ onSubmit, busy }: { onSubmit: (input: SpinUpInput) => void; busy: boolean }) {
+interface SpinUpFormProps {
+  onSubmit: (input: SpinUpInput) => void;
+  busy: boolean;
+  /** Set when the container cap is reached: explains why spin-up is disabled. */
+  blockedReason?: string | null;
+}
+
+export function SpinUpForm({ onSubmit, busy, blockedReason }: SpinUpFormProps) {
   const [image, setImage] = useState(DEFAULT.image);
   const [name, setName] = useState("");
   const [port, setPort] = useState(String(DEFAULT.port ?? ""));
@@ -73,13 +80,15 @@ export function SpinUpForm({ onSubmit, busy }: { onSubmit: (input: SpinUpInput) 
             </Alert>
           )}
 
+          {blockedReason && <Alert severity="info">{blockedReason}</Alert>}
+
           <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
             <ActionButton
               type="submit"
               variant="contained"
               size="large"
               color={overImageLimit ? "error" : "primary"}
-              disabled={!image.trim()}
+              disabled={!image.trim() || !!blockedReason}
               loading={busy}
               loadingText="Spinning up…"
               startIcon={<RocketLaunchIcon />}
