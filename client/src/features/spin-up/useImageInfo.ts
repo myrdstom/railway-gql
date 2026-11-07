@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, type ImageInfo } from "../../lib/api";
-import { useDebouncedValue } from "../../lib/useDebouncedValue";
+import { api, type ImageInfo } from "../../lib/api/api";
+import { useDebouncedValue } from "../../lib/hooks/useDebouncedValue";
 
 export type ImageInfoState =
   | { status: "idle" }
@@ -8,7 +8,6 @@ export type ImageInfoState =
   | { status: "ok"; info: ImageInfo }
   | { status: "error"; error: string };
 
-/** Looks up an image's size from its registry as the user types (debounced). */
 export function useImageInfo(image: string): ImageInfoState {
   const debounced = useDebouncedValue(image.trim(), 500);
   const [state, setState] = useState<ImageInfoState>({ status: "idle" });
@@ -29,6 +28,5 @@ export function useImageInfo(image: string): ImageInfoState {
     return () => ctrl.abort();
   }, [debounced]);
 
-  // While the user is still typing, the last result is stale.
   return image.trim() !== debounced ? { status: "loading" } : state;
 }

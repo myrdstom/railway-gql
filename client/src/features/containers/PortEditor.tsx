@@ -1,7 +1,6 @@
 import { Typography } from "@mui/material";
 import { InlineNumberEdit } from "../../components";
 
-/** Shows/edits which container port the public URL routes to. */
 export function PortEditor({
   port,
   saving,

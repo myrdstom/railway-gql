@@ -2,9 +2,8 @@ import type { ReactNode } from "react";
 import { Stack, Typography } from "@mui/material";
 import ErrorIcon from "@mui/icons-material/Error";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import type { Level } from "../lib/limits";
+import type { Level } from "../lib/limits/limits";
 
-/** A small inline message colored by level (warn / over). Renders nothing otherwise. */
 export function LevelNote({ level, children }: { level: Level; children: ReactNode }) {
   if (level !== "warn" && level !== "over") return null;
   const over = level === "over";

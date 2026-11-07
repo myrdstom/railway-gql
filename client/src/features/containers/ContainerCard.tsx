@@ -13,10 +13,10 @@ import {
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PowerSettingsNewIcon from "@mui/icons-material/PowerSettingsNew";
 import { ConfirmButton, ExpandToggle, LevelChip, StatusChip } from "../../components";
-import type { Container } from "../../lib/api";
-import { formatUsd } from "../../lib/format";
-import { worstLevel } from "../../lib/limits";
-import { containerMetrics, monthlyCost } from "../../lib/metrics";
+import type { Container } from "../../lib/api/api";
+import { formatUsd } from "../../lib/format/format";
+import { worstLevel } from "../../lib/limits/limits";
+import { containerMetrics, monthlyCost } from "../../lib/metrics/metrics";
 import { ExpiryChip } from "./ExpiryChip";
 import { LogsPanel } from "./LogsPanel";
 import { PortEditor } from "./PortEditor";
@@ -26,7 +26,6 @@ export interface ContainerCardProps {
   container: Container;
   removing?: boolean;
   savingPort?: boolean;
-  /** Optimistic placeholder while Railway creates the service: actions disabled. */
   placeholder?: boolean;
   onSpinDown: () => void;
   onSetPort: (port: number) => void;
@@ -48,7 +47,6 @@ export function ContainerCard({
   const overCount = metrics.filter((m) => m.level === "over").length;
   const failed = isFailed(c.status);
 
-  // Open the relevant panel automatically: usage when over a limit, logs when it crashed.
   const [usageOpen, setUsageOpen] = useState(level === "over");
   const [logsOpen, setLogsOpen] = useState(failed);
   useEffect(() => {

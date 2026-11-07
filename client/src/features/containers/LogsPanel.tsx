@@ -3,7 +3,6 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { LogViewer, SectionHeader } from "../../components";
 import { useLogs } from "./useLogs";
 
-/** Latest deployment logs for one container, fetched when the panel opens. */
 export function LogsPanel({ containerId }: { containerId: string }) {
   const { lines, error, loading, reload } = useLogs(containerId, true);
 

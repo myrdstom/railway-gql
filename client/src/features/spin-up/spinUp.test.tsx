@@ -1,13 +1,13 @@
 import { renderHook, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, api } from "../../lib/api";
-import { PRESETS } from "../../lib/presets";
+import { ApiError, api } from "../../lib/api/api";
+import { PRESETS } from "../../lib/presets/presets";
 import { renderWithTheme } from "../../test/render";
 import { ImageCheck } from "./ImageCheck";
 import { SpinUpForm } from "./SpinUpForm";
 import { useImageInfo } from "./useImageInfo";
 
-vi.mock("../../lib/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
+vi.mock("../../lib/api/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
 const imageInfo = vi.mocked(api.imageInfo);
 
 describe("useImageInfo", () => {

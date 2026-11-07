@@ -8,10 +8,10 @@ import {
   getContainer,
   invalidateContainers,
   listContainers,
-} from "../services/containers.js";
-import { setPublicPort } from "../services/domains.js";
-import { getLogs } from "../services/logs.js";
-import { parseImage, parseName, parsePort, parseServiceId } from "../utils/validation.js";
+} from "../services/containers/containers.js";
+import { setPublicPort } from "../services/domains/domains.js";
+import { getLogs } from "../services/logs/logs.js";
+import { parseImage, parseName, parsePort, parseServiceId } from "../utils/validation/validation.js";
 
 export const containersRouter = Router();
 
@@ -47,7 +47,6 @@ containersRouter.delete(
   }),
 );
 
-// PUT /api/containers/:id/port { port } — change which port the public URL routes to.
 containersRouter.put(
   "/:id/port",
   asyncHandler(async (req, res) => {

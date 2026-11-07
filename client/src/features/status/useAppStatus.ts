@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { api, type AppStatus } from "../../lib/api";
-import { usePageVisible } from "../../lib/usePageVisible";
+import { api, type AppStatus } from "../../lib/api/api";
+import { usePageVisible } from "../../lib/hooks/usePageVisible";
 
 const POLL_MS = 30_000;
 
-/** Server guardrails and Railway API quota. Cheap: the server answers without calling Railway. */
 export function useAppStatus(): AppStatus | null {
   const visible = usePageVisible();
   const [status, setStatus] = useState<AppStatus | null>(null);

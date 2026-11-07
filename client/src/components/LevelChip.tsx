@@ -2,7 +2,7 @@ import { Chip } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import type { Level } from "../lib/limits";
+import type { Level } from "../lib/limits/limits";
 
 const CONFIG = {
   ok: { color: "success", icon: <CheckCircleIcon />, label: "Within free plan" },
@@ -10,7 +10,6 @@ const CONFIG = {
   over: { color: "error", icon: <ErrorIcon />, label: "Over free limit" },
 } as const;
 
-/** Summarizes a free-plan level as a chip. Renders nothing for "unknown". */
 export function LevelChip({ level, label }: { level: Level; label?: string }) {
   if (level === "unknown") return null;
   const c = CONFIG[level];

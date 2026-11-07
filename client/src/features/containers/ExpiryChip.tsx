@@ -1,9 +1,8 @@
 import { Chip, Tooltip } from "@mui/material";
 import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
-import { formatDuration } from "../../lib/format";
-import { useNow } from "../../lib/useNow";
+import { formatDuration } from "../../lib/format/format";
+import { useNow } from "../../lib/hooks/useNow";
 
-/** Countdown until the server auto-deletes this container. */
 export function ExpiryChip({ expiresAt }: { expiresAt: string | null }) {
   const now = useNow(30_000);
   if (!expiresAt) return null;

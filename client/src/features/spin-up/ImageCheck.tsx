@@ -1,11 +1,10 @@
 import { Alert, LinearProgress, Stack, Typography } from "@mui/material";
 import { UsageMeter } from "../../components";
-import { formatBytes, formatGb, formatMb } from "../../lib/format";
-import { FREE_PLAN, levelFor } from "../../lib/limits";
-import type { Preset } from "../../lib/presets";
+import { formatBytes, formatGb, formatMb } from "../../lib/format/format";
+import { FREE_PLAN, levelFor } from "../../lib/limits/limits";
+import type { Preset } from "../../lib/presets/presets";
 import type { ImageInfoState } from "./useImageInfo";
 
-/** Shows how the chosen image compares with the Free plan limits before it's spun up. */
 export function ImageCheck({ state, preset }: { state: ImageInfoState; preset?: Preset }) {
   if (state.status === "idle") return null;
 

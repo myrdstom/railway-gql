@@ -1,12 +1,12 @@
 import { renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, type AppStatus } from "../../lib/api";
+import { api, type AppStatus } from "../../lib/api/api";
 import { renderWithTheme } from "../../test/render";
 import { GuardrailsNote } from "./GuardrailsNote";
 import { RateLimitBanner } from "./RateLimitBanner";
 import { useAppStatus } from "./useAppStatus";
 
-vi.mock("../../lib/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
+vi.mock("../../lib/api/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
 
 const status = (overrides: Partial<AppStatus["rateLimit"]> = {}, ttlMinutes = 60): AppStatus => ({
   guardrails: { maxContainers: 3, ttlMinutes },

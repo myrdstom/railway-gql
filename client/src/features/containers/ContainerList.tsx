@@ -2,9 +2,9 @@ import { Button, Skeleton, Stack } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import ViewInArIcon from "@mui/icons-material/ViewInAr";
 import { EmptyState, SectionHeader } from "../../components";
-import type { Container } from "../../lib/api";
+import type { Container } from "../../lib/api/api";
 import { ContainerCard } from "./ContainerCard";
-import { PENDING_ID } from "./useContainers";
+import { PENDING_ID } from "./useContainers/useContainers";
 
 interface ContainerListProps {
   containers: Container[] | null;

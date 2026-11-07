@@ -6,7 +6,6 @@ interface ExpandToggleProps extends Omit<ButtonProps, "onClick" | "onToggle"> {
   onToggle: () => void;
 }
 
-/** Text button with a chevron that rotates when expanded; pairs with MUI <Collapse>. */
 export function ExpandToggle({ expanded, onToggle, children, ...rest }: ExpandToggleProps) {
   return (
     <Button

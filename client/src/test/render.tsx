@@ -3,9 +3,8 @@ import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material";
 import { createAppTheme } from "../theme/theme";
-import type { Container } from "../lib/api";
+import type { Container } from "../lib/api/api";
 
-/** Renders inside the app theme and returns a userEvent instance alongside the queries. */
 export function renderWithTheme(ui: ReactElement) {
   const user = userEvent.setup();
   return { user, ...render(<ThemeProvider theme={createAppTheme("light")}>{ui}</ThemeProvider>) };
@@ -27,7 +26,6 @@ export function makeContainer(overrides: Partial<Container> = {}): Container {
   };
 }
 
-/** A fetch Response with a JSON body. */
 export function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status: 200,

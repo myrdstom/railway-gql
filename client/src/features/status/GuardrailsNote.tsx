@@ -1,8 +1,7 @@
 import { Stack, Typography } from "@mui/material";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
-import type { AppStatus } from "../../lib/api";
+import type { AppStatus } from "../../lib/api/api";
 
-/** Describing the server's limits and remaining API quota. */
 export function GuardrailsNote({ status, count }: { status: AppStatus; count: number }) {
   const { maxContainers, ttlMinutes } = status.guardrails;
   const { remaining, limit } = status.rateLimit;

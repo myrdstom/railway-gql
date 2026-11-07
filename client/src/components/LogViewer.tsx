@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Box, Typography } from "@mui/material";
-import { formatTime } from "../lib/format";
+import { formatTime } from "../lib/format/format";
 
 export interface LogViewerLine {
   timestamp: string;
@@ -11,7 +11,6 @@ export interface LogViewerLine {
 const isError = (l: LogViewerLine) =>
   /^(error|fatal|crit)/i.test(l.severity ?? "") || /\b(error|fatal|panic|exception)\b/i.test(l.message);
 
-/** Scrollable, monospace log output that sticks to the newest line. */
 export function LogViewer({ lines, emptyText = "No logs yet." }: { lines: LogViewerLine[]; emptyText?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
