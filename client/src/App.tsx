@@ -3,9 +3,19 @@ import { ContainerList } from "./features/containers/ContainerList";
 import { useContainers } from "./features/containers/useContainers";
 import { PlanSummary } from "./features/plan/PlanSummary";
 import { SpinUpForm } from "./features/spin-up/SpinUpForm";
+import { GuardrailsNote } from "./features/status/GuardrailsNote";
+import { RateLimitBanner } from "./features/status/RateLimitBanner";
+import { useAppStatus } from "./features/status/useAppStatus";
+
+export function capacityMessage(count: number, max: number | undefined): string | null {
+  if (max === undefined || count < max) return null;
+  return `You're at the limit of ${max} container${max === 1 ? "" : "s"}. Spin one down to start another.`;
+}
 
 export default function App() {
-  const { containers, error, clearError, creating, isRemoving, refresh, spinUp, spinDown } = useContainers();
+  const c = useContainers();
+  const status = useAppStatus();
+  const count = c.containers?.length ?? 0;
 
   return (
     <PageContainer maxWidth="md" sx={{ py: { xs: 4, sm: 6 } }}>
@@ -19,21 +29,31 @@ export default function App() {
           </Typography>
         </Box>
 
-        <SpinUpForm onSubmit={spinUp} busy={creating} />
+        <Stack sx={{ gap: 1 }}>
+          <SpinUpForm
+            onSubmit={c.spinUp}
+            busy={c.creating}
+            blockedReason={capacityMessage(count, status?.guardrails.maxContainers)}
+          />
+          {status && <GuardrailsNote status={status} count={count} />}
+        </Stack>
 
-        {error && (
-          <Alert severity="error" onClose={clearError}>
-            {error}
+        <RateLimitBanner until={c.rateLimitedUntil} />
+        {c.error && (
+          <Alert severity="error" onClose={c.clearError}>
+            {c.error}
           </Alert>
         )}
 
-        {containers && <PlanSummary containers={containers} />}
+        {c.containers && <PlanSummary containers={c.containers} />}
 
         <ContainerList
-          containers={containers}
-          isRemoving={isRemoving}
-          onSpinDown={spinDown}
-          onRefresh={refresh}
+          containers={c.shown}
+          isRemoving={c.isRemoving}
+          isSavingPort={c.isSavingPort}
+          onSpinDown={c.spinDown}
+          onSetPort={c.setPort}
+          onRefresh={c.refresh}
         />
       </Stack>
     </PageContainer>

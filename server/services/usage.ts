@@ -1,7 +1,8 @@
 // Live resource usage per service: RAM, CPU and ephemeral disk from Railway's `metrics`
 // query (one call, grouped by service), plus attached volumes.
 
-import { railwayConfig } from "../config.js";
+import { USAGE_CACHE_MS, railwayConfig } from "../config.js";
+import { cached } from "../lib/cache.js";
 import { gql } from "../lib/graphql.js";
 import type { Usage } from "../types.js";
 
@@ -89,3 +90,9 @@ export async function fetchUsage(environmentId: string, serviceId?: string): Pro
   }
   return usage;
 }
+
+/**
+ * Environment-wide usage, shared for a minute: Railway samples metrics about once a minute,
+ * so polling faster only spends API quota.
+ */
+export const cachedUsage = cached(USAGE_CACHE_MS, (envId) => fetchUsage(envId));

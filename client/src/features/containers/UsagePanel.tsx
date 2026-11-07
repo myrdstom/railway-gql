@@ -3,6 +3,13 @@ import { UsageMeter } from "../../components";
 import { formatUsd } from "../../lib/format";
 import type { Metric } from "../../lib/metrics";
 
+/** What each number actually is, so nobody reads a sample as a guarantee. */
+export const USAGE_NOTES = [
+  "RAM, CPU and disk are Railway's latest samples, taken about once a minute, so they lag slightly.",
+  "Image size is the compressed download size; unpacked on disk it is usually 2–3× larger.",
+  "Monthly cost assumes current usage continues all month at Railway's published rates.",
+];
+
 /** Grid of free-plan meters for one container, plus its estimated monthly cost. */
 export function UsagePanel({ metrics, monthlyCost }: { metrics: Metric[]; monthlyCost: number }) {
   return (
@@ -12,10 +19,14 @@ export function UsagePanel({ metrics, monthlyCost }: { metrics: Metric[]; monthl
           <UsageMeter key={key} {...m} />
         ))}
       </Box>
-      <Typography variant="caption" color="text.secondary">
-        At current usage this container costs about <strong>{formatUsd(monthlyCost)}/month</strong>. RAM,
-        CPU and disk are live samples from Railway, refreshed every few seconds.
+      <Typography variant="body2">
+        At current usage this container costs about <strong>{formatUsd(monthlyCost)}/month</strong>.
       </Typography>
+      <Box component="ul" sx={{ m: 0, pl: 2.5, color: "text.secondary", typography: "caption" }}>
+        {USAGE_NOTES.map((note) => (
+          <li key={note}>{note}</li>
+        ))}
+      </Box>
     </Stack>
   );
 }

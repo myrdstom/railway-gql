@@ -2,6 +2,8 @@ export { ActionButton } from "./ActionButton";
 export { ConfirmButton } from "./ConfirmButton";
 export { EmptyState } from "./EmptyState";
 export { ExpandToggle } from "./ExpandToggle";
+export { InlineNumberEdit } from "./InlineNumberEdit";
+export { LogViewer, type LogViewerLine } from "./LogViewer";
 export { LevelChip } from "./LevelChip";
 export { LevelNote } from "./LevelNote";
 export { SectionHeader } from "./SectionHeader";
