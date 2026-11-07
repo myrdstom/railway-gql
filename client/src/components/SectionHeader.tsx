@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Stack, Typography } from "@mui/material";
 
-/** Section title with an optional subtitle and right-aligned action. */
 export function SectionHeader({
   title,
   subtitle,

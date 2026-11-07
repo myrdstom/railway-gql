@@ -1,11 +1,10 @@
 import type { HTMLAttributes, Key } from "react";
 import { Box, Chip, Stack, Typography } from "@mui/material";
-import { formatMb } from "../../lib/format";
-import type { Preset } from "../../lib/presets";
+import { formatMb } from "../../lib/format/format";
+import type { Preset } from "../../lib/presets/presets";
 
 type LiProps = HTMLAttributes<HTMLLIElement> & { key: Key };
 
-/** One preset in the image dropdown: name, description and its footprint. */
 export function PresetOption({ props, preset }: { props: LiProps; preset: Preset }) {
   const { key, ...liProps } = props;
   return (

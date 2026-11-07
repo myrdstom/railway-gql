@@ -4,7 +4,6 @@ import { ActionButton } from "./ActionButton";
 
 interface ConfirmButtonProps {
   children: ReactNode;
-  /** Label of the second, destructive step. */
   confirmText: string;
   onConfirm: () => void;
   loading?: boolean;
@@ -13,7 +12,6 @@ interface ConfirmButtonProps {
   color?: ButtonProps["color"];
 }
 
-/** Two-step button: the first click asks for confirmation, the second runs the action. */
 export function ConfirmButton({
   children,
   confirmText,

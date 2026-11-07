@@ -1,6 +1,5 @@
 import { createTheme, type PaletteMode } from "@mui/material";
 
-/** App-wide MUI theme: palette, shape, typography and default component styles. */
 export function createAppTheme(mode: PaletteMode) {
   const dark = mode === "dark";
 

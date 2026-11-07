@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import { Alert, AlertTitle, Box, Card, CardContent, Stack, Typography } from "@mui/material";
 import { SectionHeader, UsageMeter } from "../../components";
-import type { Container } from "../../lib/api";
-import { formatGb, formatUsd } from "../../lib/format";
-import { FREE_PLAN, levelFor, worstLevel } from "../../lib/limits";
-import { containerMetrics, monthlyCost } from "../../lib/metrics";
+import type { Container } from "../../lib/api/api";
+import { formatGb, formatUsd } from "../../lib/format/format";
+import { FREE_PLAN, levelFor, worstLevel } from "../../lib/limits/limits";
+import { containerMetrics, monthlyCost } from "../../lib/metrics/metrics";
 
-/** Whole-project check: is everything that's running still within the Free plan? */
 export function PlanSummary({ containers }: { containers: Container[] }) {
   const summary = useMemo(() => {
     const perContainer = containers.map((c) => ({ c, metrics: containerMetrics(c) }));

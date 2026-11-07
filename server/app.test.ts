@@ -1,30 +1,32 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
-import { HttpError } from "./lib/errors.js";
-import { resetRateLimitState } from "./lib/rateLimit.js";
+import { HttpError } from "./lib/errors/errors.js";
+import { MAX_FAILURES, resetLoginThrottle } from "./lib/loginThrottle/loginThrottle.js";
+import { resetRateLimitState } from "./lib/rateLimit/rateLimit.js";
+import { SESSION_COOKIE, signSession } from "./lib/session/session.js";
 import {
   createContainer,
   deleteContainer,
   getContainer,
   invalidateContainers,
   listContainers,
-} from "./services/containers.js";
-import { setPublicPort } from "./services/domains.js";
-import { getLogs } from "./services/logs.js";
-import { getImageInfo } from "./services/registry.js";
+} from "./services/containers/containers.js";
+import { setPublicPort } from "./services/domains/domains.js";
+import { getLogs } from "./services/logs/logs.js";
+import { getImageInfo } from "./services/registry/registry.js";
 import { SERVICE_ID } from "./test/fixtures.js";
 
-vi.mock("./services/containers.js", () => ({
+vi.mock("./services/containers/containers.js", () => ({
   listContainers: vi.fn(),
   getContainer: vi.fn(),
   createContainer: vi.fn(),
   deleteContainer: vi.fn(),
   invalidateContainers: vi.fn(),
 }));
-vi.mock("./services/domains.js", () => ({ setPublicPort: vi.fn() }));
-vi.mock("./services/logs.js", () => ({ getLogs: vi.fn() }));
-vi.mock("./services/registry.js", () => ({ getImageInfo: vi.fn() }));
+vi.mock("./services/domains/domains.js", () => ({ setPublicPort: vi.fn() }));
+vi.mock("./services/logs/logs.js", () => ({ getLogs: vi.fn() }));
+vi.mock("./services/registry/registry.js", () => ({ getImageInfo: vi.fn() }));
 
 const app = createApp();
 const container = { id: SERVICE_ID, name: "spin-test" };
@@ -33,7 +35,11 @@ describe("API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRateLimitState();
+    resetLoginThrottle();
     vi.stubEnv("APP_PASSWORD", "");
+    vi.stubEnv("APP_USERNAME", "");
+    vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "");
+    vi.stubEnv("RAILWAY_SERVICE_ID", "");
     vi.stubEnv("MAX_CONTAINERS", "3");
     vi.stubEnv("CONTAINER_TTL_MINUTES", "60");
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -114,9 +120,11 @@ describe("API", () => {
       await request(app).get("/api/images?image=nginx").expect(200, { image: "nginx", sizeBytes: 1 });
     });
 
-    it("maps lookup failures to 404", async () => {
-      vi.mocked(getImageInfo).mockRejectedValue(new Error("Image not found or not public"));
+    it("passes the lookup's status through", async () => {
+      vi.mocked(getImageInfo).mockRejectedValue(new HttpError(404, "Image not found or not public"));
       await request(app).get("/api/images?image=nope").expect(404);
+      vi.mocked(getImageInfo).mockRejectedValue(new HttpError(503, "rate limiting"));
+      await request(app).get("/api/images?image=nope").expect(503);
     });
 
     it("validates the image", async () => {
@@ -147,24 +155,90 @@ describe("API", () => {
     await request(app).get("/api/containers").expect(500, { error: "Unexpected error" });
   });
 
-  describe("with APP_PASSWORD", () => {
-    beforeEach(() => {
-    vi.stubEnv("APP_PASSWORD", "s3cret");
+  it("GET /api/session reports that auth is off locally", async () => {
+    await request(app)
+      .get("/api/session")
+      .expect(200, { authRequired: false, locked: false, authenticated: true, username: null });
+    await request(app).post("/api/login").send({}).expect(200);
   });
 
-    it("requires the password everywhere except /healthz", async () => {
-      const res = await request(app).get("/api/status").expect(401);
-      expect(res.headers["www-authenticate"]).toMatch(/^Basic/);
-      await request(app).get("/").expect(401);
+  describe("deployed on Railway without APP_PASSWORD", () => {
+    beforeEach(() => {
+      vi.stubEnv("RAILWAY_ENVIRONMENT_NAME", "production");
+    });
+
+    it("refuses everything instead of running open", async () => {
+      const res = await request(app).get("/api/containers").expect(503);
+      expect(res.body.error).toMatch(/APP_PASSWORD/);
+      await request(app).post("/api/login").send({ username: "admin", password: "" }).expect(503);
+      const session = await request(app).get("/api/session").expect(200);
+      expect(session.body).toMatchObject({ authRequired: true, locked: true, authenticated: false });
       await request(app).get("/healthz").expect(200);
     });
+  });
 
-    it("rejects a wrong password", async () => {
-      await request(app).get("/api/status").auth("any", "wrong").expect(401);
+  describe("with APP_USERNAME and APP_PASSWORD", () => {
+    beforeEach(() => {
+      vi.stubEnv("APP_USERNAME", "paul");
+      vi.stubEnv("APP_PASSWORD", "s3cret");
+      vi.mocked(listContainers).mockResolvedValue([]);
     });
 
-    it("accepts the right password with any username", async () => {
-      await request(app).get("/api/status").auth("whoever", "s3cret").expect(200);
+    const login = (username: string, password: string) =>
+      request(app).post("/api/login").send({ username, password });
+
+    it("requires a session for the API, but not for /healthz or sign-in", async () => {
+      await request(app).get("/api/containers").expect(401, { error: "Not signed in" });
+      await request(app).get("/api/status").expect(401);
+      await request(app).get("/healthz").expect(200);
+      const session = await request(app).get("/api/session").expect(200);
+      expect(session.body).toEqual({ authRequired: true, locked: false, authenticated: false, username: null });
+    });
+
+    it("signs in with the right credentials and sets an HttpOnly session cookie", async () => {
+      const res = await login("paul", "s3cret").expect(200, { authenticated: true, username: "paul" });
+      const cookie = res.headers["set-cookie"][0] as string;
+      expect(cookie).toMatch(new RegExp(`^${SESSION_COOKIE}=`));
+      expect(cookie).toMatch(/HttpOnly/);
+      expect(cookie).toMatch(/SameSite=Lax/);
+
+      const agent = request.agent(app);
+      await agent.post("/api/login").send({ username: "paul", password: "s3cret" }).expect(200);
+      await agent.get("/api/containers").expect(200, []);
+      const session = await agent.get("/api/session").expect(200);
+      expect(session.body).toMatchObject({ authenticated: true, username: "paul" });
+
+      await agent.post("/api/logout").expect(204);
+      await agent.get("/api/containers").expect(401);
+    });
+
+    it("rejects a wrong username or password", async () => {
+      await login("paul", "wrong").expect(401, { error: "Wrong username or password" });
+      await login("admin", "s3cret").expect(401);
+      await request(app).post("/api/login").send({}).expect(401);
+    });
+
+    it("rejects forged, expired or stale sessions", async () => {
+      const get = (token: string) => request(app).get("/api/containers").set("Cookie", `${SESSION_COOKIE}=${token}`);
+      await get("garbage").expect(401);
+      await get(signSession("wrong-secret", "paul")).expect(401);
+      await get(signSession("spinner:paul:s3cret", "paul", Date.now() - 8 * 24 * 3600 * 1000)).expect(401);
+      await get(signSession("spinner:paul:s3cret", "paul")).expect(200);
+
+      vi.stubEnv("APP_PASSWORD", "new");
+      await get(signSession("spinner:paul:s3cret", "paul")).expect(401);
+    });
+
+    it("rejects a session signed with the right key for a different username", async () => {
+      const token = signSession("spinner:paul:s3cret", "someone-else");
+      await request(app).get("/api/containers").set("Cookie", `${SESSION_COOKIE}=${token}`).expect(401);
+    });
+
+    it("throttles repeated failed sign-ins", async () => {
+      for (let i = 0; i < MAX_FAILURES; i++) await login("paul", "nope").expect(401);
+      const res = await login("paul", "s3cret").expect(429);
+      expect(Number(res.headers["retry-after"])).toBeGreaterThan(0);
+      expect(res.body.error).toMatch(/Too many failed sign-ins/);
     });
   });
 });

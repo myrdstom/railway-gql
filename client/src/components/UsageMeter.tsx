@@ -1,11 +1,10 @@
 import { Box, LinearProgress, Stack, Tooltip, Typography } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { LEVEL_COLOR, type Level } from "../lib/limits";
+import { LEVEL_COLOR, type Level } from "../lib/limits/limits";
 import { LevelNote } from "./LevelNote";
 
 export interface UsageMeterProps {
   label: string;
-  /** Current value, in the same unit as `limit`. null = no data. */
   value: number | null;
   limit: number;
   valueText: string;
@@ -14,7 +13,6 @@ export interface UsageMeterProps {
   hint?: string;
 }
 
-/** Labeled progress bar of a value against a limit, colored and annotated by level. */
 export function UsageMeter({ label, value, limit, valueText, limitText, level, hint }: UsageMeterProps) {
   const pct = value == null ? 0 : (value / limit) * 100;
 

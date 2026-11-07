@@ -2,9 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Alert, Card, CardContent, InputAdornment, Stack, TextField } from "@mui/material";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { ActionButton } from "../../components";
-import type { SpinUpInput } from "../../lib/api";
-import { FREE_PLAN, levelFor } from "../../lib/limits";
-import { PRESETS, findPreset } from "../../lib/presets";
+import type { SpinUpInput } from "../../lib/api/api";
+import { FREE_PLAN, levelFor } from "../../lib/limits/limits";
+import { PRESETS, findPreset } from "../../lib/presets/presets";
 import { ImageCheck } from "./ImageCheck";
 import { ImagePicker } from "./ImagePicker";
 import { useImageInfo } from "./useImageInfo";
@@ -15,7 +15,6 @@ const DEFAULT = PRESETS.find((p) => p.image === "nginx:alpine") ?? PRESETS[0];
 interface SpinUpFormProps {
   onSubmit: (input: SpinUpInput) => void;
   busy: boolean;
-  /** Set when the container cap is reached: explains why spin-up is disabled. */
   blockedReason?: string | null;
 }
 

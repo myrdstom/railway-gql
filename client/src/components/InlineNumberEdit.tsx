@@ -4,7 +4,6 @@ import EditIcon from "@mui/icons-material/Edit";
 import { ActionButton } from "./ActionButton";
 
 interface InlineNumberEditProps {
-  /** What's shown when not editing. */
   display: ReactNode;
   value: number | null;
   label: string;
@@ -16,7 +15,6 @@ interface InlineNumberEditProps {
   onSave: (value: number) => void;
 }
 
-/** Shows a value with an edit button; editing swaps in a number field with Save / Cancel. */
 export function InlineNumberEdit({
   display,
   value,

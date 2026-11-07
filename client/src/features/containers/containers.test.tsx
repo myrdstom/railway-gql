@@ -1,14 +1,14 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "../../lib/api";
+import { api } from "../../lib/api/api";
 import { makeContainer, renderWithTheme } from "../../test/render";
 import { ContainerCard } from "./ContainerCard";
 import { ContainerList } from "./ContainerList";
 import { ExpiryChip } from "./ExpiryChip";
 import { USAGE_NOTES } from "./UsagePanel";
-import { PENDING_ID } from "./useContainers";
+import { PENDING_ID } from "./useContainers/useContainers";
 
-vi.mock("../../lib/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
+vi.mock("../../lib/api/api", async (importOriginal) => (await import("../../test/mockApi")).mockApiModule(importOriginal));
 
 const cardProps = { onSpinDown: vi.fn(), onSetPort: vi.fn() };
 

@@ -1,4 +1,4 @@
-import type { InstanceNode } from "../services/instances.js";
+import type { InstanceNode } from "../services/instances/instances.js";
 
 export const ENV_ID = "env-1";
 export const PROJECT_ID = "proj-1";

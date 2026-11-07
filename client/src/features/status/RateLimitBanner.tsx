@@ -1,8 +1,7 @@
 import { Alert, AlertTitle } from "@mui/material";
-import { formatDuration } from "../../lib/format";
-import { useNow } from "../../lib/useNow";
+import { formatDuration } from "../../lib/format/format";
+import { useNow } from "../../lib/hooks/useNow";
 
-/** Explains that refreshing is paused because Railway's API quota ran out, with a countdown. */
 export function RateLimitBanner({ until }: { until: number | null }) {
   const now = useNow(1000);
   if (until === null || until <= now) return null;
